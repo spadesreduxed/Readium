@@ -1,24 +1,40 @@
-import React, { createContext, useContext, ReactNode } from "react";
-import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
-import type { User } from "@workspace/api-client-react/src/generated/api.schemas";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { useGetMe, getGetMeQueryKey, useLogout } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+
+interface User {
+  id: number;
+  sessionId: string;
+  username: string | null;
+  displayName: string;
+  createdAt: string;
+}
 
 interface UserContextType {
   user: User | null;
   isLoading: boolean;
-  error: Error | null;
+  setUser: (user: User | null) => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const { data: user, isLoading, error } = useGetMe({
-    query: {
-      retry: false,
-    },
+  const [overrideUser, setOverrideUser] = useState<User | null | undefined>(undefined);
+  const queryClient = useQueryClient();
+
+  const { data: fetchedUser, isLoading } = useGetMe({
+    query: { retry: false },
   });
 
+  const user = overrideUser !== undefined ? overrideUser : (fetchedUser as User | undefined) ?? null;
+
+  function setUser(u: User | null) {
+    setOverrideUser(u);
+    queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+  }
+
   return (
-    <UserContext.Provider value={{ user: user || null, isLoading, error: error as Error | null }}>
+    <UserContext.Provider value={{ user, isLoading, setUser }}>
       {children}
     </UserContext.Provider>
   );

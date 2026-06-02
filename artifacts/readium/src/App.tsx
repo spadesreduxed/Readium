@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import NotFound from "@/pages/not-found";
 import Home from "./pages/Home";
@@ -6,18 +6,34 @@ import Chat from "./pages/Chat";
 import Dms from "./pages/Dms";
 import DmThread from "./pages/DmThread";
 import Settings from "./pages/Settings";
-import { UserProvider } from "./lib/UserContext";
+import Auth from "./pages/Auth";
+import { UserProvider, useUser } from "./lib/UserContext";
 
 const queryClient = new QueryClient();
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, isLoading } = useUser();
+  if (isLoading) return <div className="min-h-screen bg-white text-black font-mono flex items-center justify-center">Loading...</div>;
+  if (!user || !user.username) return <Redirect to="/auth" />;
+  return <Component />;
+}
+
+function AuthRoute() {
+  const { user, isLoading } = useUser();
+  if (isLoading) return <div className="min-h-screen bg-white text-black font-mono flex items-center justify-center">Loading...</div>;
+  if (user && user.username) return <Redirect to="/" />;
+  return <Auth />;
+}
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/chat" component={Chat} />
-      <Route path="/dms" component={Dms} />
-      <Route path="/dms/:id" component={DmThread} />
-      <Route path="/settings" component={Settings} />
+      <Route path="/auth" component={AuthRoute} />
+      <Route path="/" component={() => <ProtectedRoute component={Home} />} />
+      <Route path="/chat" component={() => <ProtectedRoute component={Chat} />} />
+      <Route path="/dms" component={() => <ProtectedRoute component={Dms} />} />
+      <Route path="/dms/:id" component={() => <ProtectedRoute component={DmThread} />} />
+      <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
       <Route component={NotFound} />
     </Switch>
   );

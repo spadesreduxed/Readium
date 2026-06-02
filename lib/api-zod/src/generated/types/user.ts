@@ -9,6 +9,8 @@
 export interface User {
   id: number;
   sessionId: string;
+  /** @nullable */
+  username?: string | null;
   displayName: string;
   createdAt: string;
 }

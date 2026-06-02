@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useLocation } from "wouter";
 import { useUser } from "../lib/UserContext";
 
@@ -19,18 +18,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div>
           <h1 className="text-2xl font-bold uppercase tracking-widest">READIUM</h1>
           {user && (
-            <p className="text-sm opacity-80 mt-1">Logged in as: {user.displayName}</p>
+            <p className="text-sm mt-1">
+              {user.username ? <>@{user.username} &mdash; {user.displayName}</> : user.displayName}
+            </p>
           )}
         </div>
-        
+
         <nav className="flex flex-wrap gap-4 text-lg">
           {navLinks.map((link) => {
-            const isActive = location === link.href || (link.href !== "/" && location.startsWith(link.href));
+            const isActive =
+              location === link.href ||
+              (link.href !== "/" && location.startsWith(link.href));
             return (
-              <Link 
-                key={link.href} 
+              <Link
+                key={link.href}
                 href={link.href}
-                className={`pb-1 ${isActive ? 'border-b-4 border-black font-bold' : 'border-b-2 border-transparent hover:border-black'}`}
+                data-testid={`nav-${link.label.toLowerCase()}`}
+                className={`pb-1 ${isActive ? "border-b-4 border-black font-bold" : "border-b-2 border-transparent hover:border-black"}`}
               >
                 {link.label}
               </Link>
@@ -38,7 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
       </header>
-      
+
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         {children}
       </main>

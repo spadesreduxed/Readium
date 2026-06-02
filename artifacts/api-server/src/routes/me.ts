@@ -16,6 +16,16 @@ function randomDisplayName(): string {
   return `${adj}${animal}`;
 }
 
+function userResponse(u: typeof usersTable.$inferSelect) {
+  return {
+    id: u.id,
+    sessionId: u.sessionId,
+    username: u.username ?? null,
+    displayName: u.displayName,
+    createdAt: u.createdAt.toISOString(),
+  };
+}
+
 router.get("/me", async (req, res): Promise<void> => {
   const sessionId = getSessionId(req);
 
@@ -37,12 +47,7 @@ router.get("/me", async (req, res): Promise<void> => {
       .where(eq(usersTable.id, user.id));
   }
 
-  res.json({
-    id: user.id,
-    sessionId: user.sessionId,
-    displayName: user.displayName,
-    createdAt: user.createdAt.toISOString(),
-  });
+  res.json(userResponse(user));
 });
 
 router.patch("/me", async (req, res): Promise<void> => {
@@ -72,12 +77,7 @@ router.patch("/me", async (req, res): Promise<void> => {
       .returning();
   }
 
-  res.json({
-    id: user.id,
-    sessionId: user.sessionId,
-    displayName: user.displayName,
-    createdAt: user.createdAt.toISOString(),
-  });
+  res.json(userResponse(user));
 });
 
 export default router;

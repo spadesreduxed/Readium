@@ -17,11 +17,57 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary Get current user (or create a guest session)
+ * @summary Create a new account with username and password
+ */
+export const registerBodyUsernameMin = 3;
+export const registerBodyUsernameMax = 24;
+
+export const registerBodyPasswordMin = 6;
+export const registerBodyPasswordMax = 128;
+
+export const registerBodyDisplayNameMax = 32;
+
+
+
+export const RegisterBody = zod.object({
+  "username": zod.string().min(registerBodyUsernameMin).max(registerBodyUsernameMax),
+  "password": zod.string().min(registerBodyPasswordMin).max(registerBodyPasswordMax),
+  "displayName": zod.string().min(1).max(registerBodyDisplayNameMax)
+})
+
+
+/**
+ * @summary Sign in with username and password
+ */
+export const LoginBody = zod.object({
+  "username": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginResponse = zod.object({
+  "id": zod.number(),
+  "sessionId": zod.string(),
+  "username": zod.string().nullish(),
+  "displayName": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Sign out (clears session cookie)
+ */
+export const LogoutResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary Get current user (null if no session)
  */
 export const GetMeResponse = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
+  "username": zod.string().nullish(),
   "displayName": zod.string(),
   "createdAt": zod.string()
 })
@@ -41,6 +87,7 @@ export const UpdateMeBody = zod.object({
 export const UpdateMeResponse = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
+  "username": zod.string().nullish(),
   "displayName": zod.string(),
   "createdAt": zod.string()
 })
@@ -52,6 +99,7 @@ export const UpdateMeResponse = zod.object({
 export const ListUsersResponseItem = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
+  "username": zod.string().nullish(),
   "displayName": zod.string(),
   "createdAt": zod.string()
 })
@@ -91,6 +139,7 @@ export const ListConversationsResponseItem = zod.object({
   "otherUser": zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
+  "username": zod.string().nullish(),
   "displayName": zod.string(),
   "createdAt": zod.string()
 }),

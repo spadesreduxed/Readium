@@ -9,9 +9,42 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface SuccessResponse {
+  ok: boolean;
+}
+
+export interface RegisterInput {
+  /**
+     * @minLength 3
+     * @maxLength 24
+     */
+  username: string;
+  /**
+     * @minLength 6
+     * @maxLength 128
+     */
+  password: string;
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  displayName: string;
+}
+
+export interface LoginInput {
+  username: string;
+  password: string;
+}
+
 export interface User {
   id: number;
   sessionId: string;
+  /** @nullable */
+  username?: string | null;
   displayName: string;
   createdAt: string;
 }
