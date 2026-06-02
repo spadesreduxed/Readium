@@ -1,17 +1,17 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useListMessages, useCreateMessage, getListMessagesQueryKey } from "@workspace/api-client-react";
 import { Layout } from "../components/Layout";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUser } from "../lib/UserContext";
 
 export default function Chat() {
   const [content, setContent] = useState("");
   const queryClient = useQueryClient();
   const bottomRef = useRef<HTMLDivElement>(null);
+  const { user } = useUser();
 
   const { data: messages, isLoading } = useListMessages({
-    query: {
-      refetchInterval: 5000,
-    }
+    query: { refetchInterval: 5000 },
   });
 
   const createMessage = useCreateMessage();
@@ -19,68 +19,76 @@ export default function Chat() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!content.trim()) return;
-
     createMessage.mutate(
       { data: { content } },
       {
         onSuccess: () => {
           setContent("");
           queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() });
-        }
+        },
       }
     );
   };
 
   useEffect(() => {
-    if (bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: "smooth" });
-    }
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   return (
     <Layout>
-      <div className="flex flex-col h-[75vh] border-2 border-black">
-        <div className="bg-black text-white p-3 font-bold uppercase tracking-wider text-center">
-          Global Bulletin Board
+      <div className="flex flex-col border-2 border-black" style={{ height: "calc(100vh - 140px)", minHeight: "400px" }}>
+        <div className="bg-black text-white p-3 font-bold uppercase tracking-wider text-center border-b-2 border-black">
+          Global Chat
         </div>
-        
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <div className="flex-1 overflow-y-auto p-4">
           {isLoading ? (
-            <p className="text-center italic">Loading messages...</p>
-          ) : messages?.length === 0 ? (
-            <p className="text-center italic">No messages yet. Be the first.</p>
+            <p className="text-center">Loading...</p>
+          ) : !messages?.length ? (
+            <p className="text-center">No messages yet. Be the first.</p>
           ) : (
-            <div className="space-y-6">
-              {[...(messages || [])].reverse().map((msg) => (
-                <div key={msg.id} className="border-b border-black pb-4">
-                  <div className="flex justify-between items-baseline mb-2">
-                    <span className="font-bold text-lg">{msg.displayName}</span>
-                    <span className="text-xs opacity-75">{new Date(msg.createdAt).toLocaleString()}</span>
+            <div className="space-y-4">
+              {messages.map((msg) => {
+                const isOwn = msg.userId === user?.id;
+                return (
+                  <div
+                    key={msg.id}
+                    className={`border-b border-black pb-3 ${isOwn ? "border-l-4 border-l-black pl-3" : ""}`}
+                    data-testid={`message-${msg.id}`}
+                  >
+                    <div className="flex justify-between items-baseline mb-1">
+                      <span className="font-bold">{isOwn ? "You" : msg.displayName}</span>
+                      <span className="text-xs">
+                        {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                    <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                   </div>
-                  <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                </div>
-              ))}
+                );
+              })}
               <div ref={bottomRef} />
             </div>
           )}
         </div>
 
-        <div className="p-4 border-t-2 border-black bg-white">
+        <div className="p-3 border-t-2 border-black">
           <form onSubmit={handleSubmit} className="flex gap-2">
             <input
               type="text"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Type your message here..."
-              className="flex-1 border-2 border-black p-3 outline-none focus:ring-2 focus:ring-black rounded-none bg-white text-black"
+              placeholder="Write a message..."
+              data-testid="input-message"
+              className="flex-1 border-2 border-black p-2 outline-none rounded-none bg-white text-black"
               disabled={createMessage.isPending}
             />
-            <button 
+            <button
               type="submit"
               disabled={createMessage.isPending || !content.trim()}
-              className="px-6 py-3 bg-black text-white font-bold uppercase border-2 border-black hover:bg-white hover:text-black disabled:opacity-50 transition-colors rounded-none"
+              data-testid="button-send"
+              className="px-5 py-2 bg-black text-white font-bold uppercase border-2 border-black hover:bg-white hover:text-black disabled:opacity-40 rounded-none"
             >
-              {createMessage.isPending ? "Sending..." : "Send"}
+              {createMessage.isPending ? "..." : "Send"}
             </button>
           </form>
         </div>

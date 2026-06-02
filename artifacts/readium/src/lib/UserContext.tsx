@@ -1,5 +1,6 @@
+// @refresh reset
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { useGetMe, getGetMeQueryKey, useLogout } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface User {
