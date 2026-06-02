@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Readium"
+version = "1.0.0"
+id = "artifacts/readium"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21245
+
+[services.development]
+run = "pnpm --filter @workspace/readium run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/readium", "run", "build" ]
+publicDir = "artifacts/readium/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21245"
+BASE_PATH = "/"
