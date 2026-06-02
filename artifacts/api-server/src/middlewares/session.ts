@@ -12,7 +12,8 @@ export function sessionMiddleware(req: Request, res: Response, next: NextFunctio
     res.cookie(SESSION_COOKIE, sessionId, {
       maxAge: COOKIE_MAX_AGE,
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "none",
+      secure: true,
     });
   }
 

@@ -84,7 +84,8 @@ router.post("/auth/register", async (req, res): Promise<void> => {
     res.cookie(SESSION_COOKIE, newSessionId, {
       maxAge: COOKIE_MAX_AGE,
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "none",
+      secure: true,
     });
   }
 
@@ -120,7 +121,8 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   res.cookie(SESSION_COOKIE, user.sessionId, {
     maxAge: COOKIE_MAX_AGE,
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "none",
+    secure: true,
   });
 
   await db
@@ -132,7 +134,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 });
 
 router.post("/auth/logout", async (req, res): Promise<void> => {
-  res.clearCookie(SESSION_COOKIE);
+  res.clearCookie(SESSION_COOKIE, { sameSite: "none", secure: true });
   res.json({ ok: true });
 });
 
