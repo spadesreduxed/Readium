@@ -5,6 +5,7 @@
  * Readium chat API for Kindle e-ink
  * OpenAPI spec version: 0.1.0
  */
+import type { UserRole } from './userRole';
 
 export interface User {
   id: number;
@@ -12,5 +13,6 @@ export interface User {
   /** @nullable */
   username?: string | null;
   displayName: string;
+  role: UserRole;
   createdAt: string;
 }

@@ -7,7 +7,8 @@ import Dms from "./pages/Dms";
 import DmThread from "./pages/DmThread";
 import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
-import { UserProvider, useUser } from "./lib/UserContext";
+import Admin from "./pages/Admin";
+import { UserProvider, useUser, hasRole } from "./lib/UserContext";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,14 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   if (isLoading) return <div className="min-h-screen bg-white text-black font-mono flex items-center justify-center">Loading...</div>;
   if (!user || !user.username) return <Redirect to="/auth" />;
   return <Component />;
+}
+
+function AdminRoute() {
+  const { user, isLoading } = useUser();
+  if (isLoading) return <div className="min-h-screen bg-white text-black font-mono flex items-center justify-center">Loading...</div>;
+  if (!user || !user.username) return <Redirect to="/auth" />;
+  if (!hasRole(user, "admin")) return <Redirect to="/" />;
+  return <Admin />;
 }
 
 function AuthRoute() {
@@ -34,6 +43,7 @@ function Router() {
       <Route path="/dms" component={() => <ProtectedRoute component={Dms} />} />
       <Route path="/dms/:id" component={() => <ProtectedRoute component={DmThread} />} />
       <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
+      <Route path="/admin" component={AdminRoute} />
       <Route component={NotFound} />
     </Switch>
   );

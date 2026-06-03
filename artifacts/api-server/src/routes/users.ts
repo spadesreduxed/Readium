@@ -15,7 +15,9 @@ router.get("/users", async (_req, res): Promise<void> => {
     users.map((u) => ({
       id: u.id,
       sessionId: u.sessionId,
+      username: u.username ?? null,
       displayName: u.displayName,
+      role: u.role,
       createdAt: u.createdAt.toISOString(),
     }))
   );

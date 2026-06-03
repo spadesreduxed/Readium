@@ -16,6 +16,7 @@ router.get("/messages", async (_req, res): Promise<void> => {
       content: messagesTable.content,
       userId: messagesTable.userId,
       displayName: usersTable.displayName,
+      role: usersTable.role,
       createdAt: messagesTable.createdAt,
     })
     .from(messagesTable)
@@ -29,6 +30,7 @@ router.get("/messages", async (_req, res): Promise<void> => {
       content: m.content,
       userId: m.userId,
       displayName: m.displayName,
+      role: m.role,
       createdAt: m.createdAt.toISOString(),
     }))
   );
@@ -63,6 +65,7 @@ router.post("/messages", async (req, res): Promise<void> => {
     content: message.content,
     userId: message.userId,
     displayName: user.displayName,
+    role: user.role,
     createdAt: message.createdAt.toISOString(),
   });
 });

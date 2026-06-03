@@ -25,6 +25,7 @@ function userResponse(u: typeof usersTable.$inferSelect) {
     sessionId: u.sessionId,
     username: u.username ?? null,
     displayName: u.displayName,
+    role: u.role,
     createdAt: u.createdAt.toISOString(),
   };
 }

@@ -40,12 +40,23 @@ export interface LoginInput {
   password: string;
 }
 
+export type UserRole = typeof UserRole[keyof typeof UserRole];
+
+
+export const UserRole = {
+  user: 'user',
+  moderator: 'moderator',
+  admin: 'admin',
+  owner: 'owner',
+} as const;
+
 export interface User {
   id: number;
   sessionId: string;
   /** @nullable */
   username?: string | null;
   displayName: string;
+  role: UserRole;
   createdAt: string;
 }
 
@@ -57,11 +68,35 @@ export interface UserUpdate {
   displayName: string;
 }
 
+export type RoleInputRole = typeof RoleInputRole[keyof typeof RoleInputRole];
+
+
+export const RoleInputRole = {
+  user: 'user',
+  moderator: 'moderator',
+  admin: 'admin',
+} as const;
+
+export interface RoleInput {
+  role: RoleInputRole;
+}
+
+export type MessageRole = typeof MessageRole[keyof typeof MessageRole];
+
+
+export const MessageRole = {
+  user: 'user',
+  moderator: 'moderator',
+  admin: 'admin',
+  owner: 'owner',
+} as const;
+
 export interface Message {
   id: number;
   content: string;
   userId: number;
   displayName: string;
+  role: MessageRole;
   createdAt: string;
 }
 

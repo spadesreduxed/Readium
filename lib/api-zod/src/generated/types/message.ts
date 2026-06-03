@@ -5,11 +5,13 @@
  * Readium chat API for Kindle e-ink
  * OpenAPI spec version: 0.1.0
  */
+import type { MessageRole } from './messageRole';
 
 export interface Message {
   id: number;
   content: string;
   userId: number;
   displayName: string;
+  role: MessageRole;
   createdAt: string;
 }

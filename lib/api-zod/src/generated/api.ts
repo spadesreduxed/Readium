@@ -49,6 +49,7 @@ export const LoginResponse = zod.object({
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 })
 
@@ -69,6 +70,7 @@ export const GetMeResponse = zod.object({
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 })
 
@@ -89,6 +91,7 @@ export const UpdateMeResponse = zod.object({
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 })
 
@@ -101,6 +104,7 @@ export const ListUsersResponseItem = zod.object({
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 })
 export const ListUsersResponse = zod.array(ListUsersResponseItem)
@@ -114,6 +118,7 @@ export const ListMessagesResponseItem = zod.object({
   "content": zod.string(),
   "userId": zod.number(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 })
 export const ListMessagesResponse = zod.array(ListMessagesResponseItem)
@@ -132,6 +137,65 @@ export const CreateMessageBody = zod.object({
 
 
 /**
+ * @summary Delete a message (moderator+ only)
+ */
+export const DeleteMessageParams = zod.object({
+  "messageId": zod.coerce.number()
+})
+
+export const DeleteMessageResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
+ * @summary List all users with roles (admin+ only)
+ */
+export const AdminListUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "sessionId": zod.string(),
+  "username": zod.string().nullish(),
+  "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "createdAt": zod.string()
+})
+export const AdminListUsersResponse = zod.array(AdminListUsersResponseItem)
+
+
+/**
+ * @summary Change a user's role (admin+ only)
+ */
+export const SetUserRoleParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const SetUserRoleBody = zod.object({
+  "role": zod.enum(['user', 'moderator', 'admin'])
+})
+
+export const SetUserRoleResponse = zod.object({
+  "id": zod.number(),
+  "sessionId": zod.string(),
+  "username": zod.string().nullish(),
+  "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete/ban a user (admin+ only)
+ */
+export const BanUserParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const BanUserResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary List DM conversations for the current user
  */
 export const ListConversationsResponseItem = zod.object({
@@ -141,6 +205,7 @@ export const ListConversationsResponseItem = zod.object({
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
+  "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
   "createdAt": zod.string()
 }),
   "lastMessage": zod.string().nullable(),

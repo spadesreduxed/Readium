@@ -3,11 +3,21 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-interface User {
+export type UserRole = "user" | "moderator" | "admin" | "owner";
+
+export const ROLE_RANK: Record<UserRole, number> = {
+  user: 0,
+  moderator: 1,
+  admin: 2,
+  owner: 3,
+};
+
+export interface User {
   id: number;
   sessionId: string;
   username: string | null;
   displayName: string;
+  role: UserRole;
   createdAt: string;
 }
 
@@ -47,4 +57,16 @@ export function useUser() {
     throw new Error("useUser must be used within a UserProvider");
   }
   return context;
+}
+
+export function hasRole(user: User | null, minRole: UserRole): boolean {
+  if (!user) return false;
+  return (ROLE_RANK[user.role] ?? 0) >= ROLE_RANK[minRole];
+}
+
+export function roleBadge(role: UserRole): string | null {
+  if (role === "owner") return "OWNER";
+  if (role === "admin") return "ADMIN";
+  if (role === "moderator") return "MOD";
+  return null;
 }

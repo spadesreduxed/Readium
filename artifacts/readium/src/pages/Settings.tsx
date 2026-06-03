@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useUser } from "../lib/UserContext";
+import { useUser, roleBadge, type UserRole } from "../lib/UserContext";
 import { useUpdateMe, useLogout, getGetMeQueryKey } from "@workspace/api-client-react";
 import { Layout } from "../components/Layout";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,7 +25,7 @@ export default function Settings() {
     updateMe.mutate(
       { data: { displayName } },
       {
-        onSuccess: (updated) => {
+        onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
           setMessage("Display name updated.");
           setTimeout(() => setMessage(""), 3000);
@@ -44,6 +44,8 @@ export default function Settings() {
       },
     });
   };
+
+  const badge = user?.role ? roleBadge(user.role as UserRole) : null;
 
   return (
     <Layout>
@@ -86,6 +88,13 @@ export default function Settings() {
             <p className="mb-1">Username: @{user.username}</p>
           )}
           <p className="mb-1">Display Name: {user?.displayName}</p>
+          <div className="mb-1 flex items-center gap-2">
+            <span>Role:</span>
+            <span className="font-bold">{user?.role?.toUpperCase()}</span>
+            {badge && (
+              <span className="text-xs font-bold px-1.5 py-0.5 bg-black text-white">{badge}</span>
+            )}
+          </div>
           <p className="mb-4">Member since: {user ? new Date(user.createdAt).toLocaleDateString() : ""}</p>
 
           <button

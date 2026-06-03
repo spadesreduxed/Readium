@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { useListMessages, useCreateMessage, getListMessagesQueryKey } from "@workspace/api-client-react";
+import { useListMessages, useCreateMessage, useDeleteMessage, getListMessagesQueryKey } from "@workspace/api-client-react";
 import { Layout } from "../components/Layout";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUser } from "../lib/UserContext";
+import { useUser, hasRole, roleBadge, type UserRole } from "../lib/UserContext";
 
 export default function Chat() {
   const [content, setContent] = useState("");
@@ -15,6 +15,7 @@ export default function Chat() {
   });
 
   const createMessage = useCreateMessage();
+  const deleteMessage = useDeleteMessage();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,9 +31,20 @@ export default function Chat() {
     );
   };
 
+  const handleDelete = (messageId: number) => {
+    deleteMessage.mutate(
+      { messageId },
+      {
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() }),
+      }
+    );
+  };
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const canModerate = hasRole(user, "moderator");
 
   return (
     <Layout>
@@ -50,17 +62,38 @@ export default function Chat() {
             <div className="space-y-4">
               {messages.map((msg) => {
                 const isOwn = msg.userId === user?.id;
+                const msgRole = msg.role as UserRole | undefined;
+                const badge = msgRole ? roleBadge(msgRole) : null;
+
                 return (
                   <div
                     key={msg.id}
-                    className={`border-b border-black pb-3 ${isOwn ? "border-l-4 border-l-black pl-3" : ""}`}
-                    data-testid={`message-${msg.id}`}
+                    className={`border-b border-black pb-3 group ${isOwn ? "border-l-4 border-l-black pl-3" : ""}`}
                   >
-                    <div className="flex justify-between items-baseline mb-1">
-                      <span className="font-bold">{isOwn ? "You" : msg.displayName}</span>
-                      <span className="text-xs">
-                        {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </span>
+                    <div className="flex justify-between items-baseline mb-1 gap-2">
+                      <div className="flex items-baseline gap-2 min-w-0">
+                        <span className="font-bold truncate">{isOwn ? "You" : msg.displayName}</span>
+                        {badge && (
+                          <span className="text-xs font-bold px-1 py-0.5 bg-black text-white shrink-0">
+                            {badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs opacity-50">
+                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                        {canModerate && (
+                          <button
+                            onClick={() => handleDelete(msg.id)}
+                            disabled={deleteMessage.isPending}
+                            className="text-xs px-1.5 py-0.5 border border-black opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white font-bold"
+                            title="Delete message"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                   </div>

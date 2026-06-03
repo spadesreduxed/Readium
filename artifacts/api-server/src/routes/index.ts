@@ -7,6 +7,7 @@ import usersRouter from "./users";
 import messagesRouter from "./messages";
 import conversationsRouter from "./conversations";
 import statsRouter from "./stats";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -19,5 +20,6 @@ router.use(usersRouter);
 router.use(messagesRouter);
 router.use(conversationsRouter);
 router.use(statsRouter);
+router.use(adminRouter);
 
 export default router;
