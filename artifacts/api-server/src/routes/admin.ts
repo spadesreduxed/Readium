@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
-import { eq, ne } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { db, usersTable, messagesTable } from "@workspace/db";
 import { ROLE_RANK, type UserRole } from "@workspace/db";
 
@@ -75,7 +75,7 @@ router.get("/admin/users", requireRole("admin"), async (_req, res): Promise<void
   const users = await db
     .select()
     .from(usersTable)
-    .where(ne(usersTable.username, null as unknown as string))
+    .where(isNotNull(usersTable.username))
     .orderBy(usersTable.createdAt);
 
   res.json(users.map(userResponse));
