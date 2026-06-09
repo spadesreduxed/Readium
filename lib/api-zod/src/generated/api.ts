@@ -16,9 +16,6 @@ export const HealthCheckResponse = zod.object({
 })
 
 
-/**
- * @summary Create a new account with username and password
- */
 export const registerBodyUsernameMin = 3;
 export const registerBodyUsernameMax = 24;
 
@@ -36,9 +33,6 @@ export const RegisterBody = zod.object({
 })
 
 
-/**
- * @summary Sign in with username and password
- */
 export const LoginBody = zod.object({
   "username": zod.string(),
   "password": zod.string()
@@ -50,34 +44,27 @@ export const LoginResponse = zod.object({
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
 
-/**
- * @summary Sign out (clears session cookie)
- */
 export const LogoutResponse = zod.object({
   "ok": zod.boolean()
 })
 
 
-/**
- * @summary Get current user (null if no session)
- */
 export const GetMeResponse = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
 
-/**
- * @summary Update display name
- */
 export const updateMeBodyDisplayNameMax = 32;
 
 
@@ -92,30 +79,27 @@ export const UpdateMeResponse = zod.object({
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
 
-/**
- * @summary List all users (for starting DMs)
- */
 export const ListUsersResponseItem = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const ListUsersResponse = zod.array(ListUsersResponseItem)
 
 
-/**
- * @summary List global chat messages (most recent 50)
- */
 export const ListMessagesResponseItem = zod.object({
   "id": zod.number(),
   "content": zod.string(),
+  "imageUrl": zod.string().nullish(),
   "userId": zod.number(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
@@ -124,21 +108,16 @@ export const ListMessagesResponseItem = zod.object({
 export const ListMessagesResponse = zod.array(ListMessagesResponseItem)
 
 
-/**
- * @summary Post a global message
- */
 export const createMessageBodyContentMax = 2000;
 
 
 
 export const CreateMessageBody = zod.object({
-  "content": zod.string().min(1).max(createMessageBodyContentMax)
+  "content": zod.string().max(createMessageBodyContentMax).optional(),
+  "imageUrl": zod.string().optional()
 })
 
 
-/**
- * @summary Delete a message (moderator+ only)
- */
 export const DeleteMessageParams = zod.object({
   "messageId": zod.coerce.number()
 })
@@ -148,23 +127,33 @@ export const DeleteMessageResponse = zod.object({
 })
 
 
-/**
- * @summary List all users with roles (admin+ only)
- */
+export const SearchImagesQueryParams = zod.object({
+  "q": zod.coerce.string()
+})
+
+export const SearchImagesResponse = zod.object({
+  "results": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional()
+}))
+})
+
+
 export const AdminListUsersResponseItem = zod.object({
   "id": zod.number(),
   "sessionId": zod.string(),
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const AdminListUsersResponse = zod.array(AdminListUsersResponseItem)
 
 
-/**
- * @summary Change a user's role (admin+ only)
- */
 export const SetUserRoleParams = zod.object({
   "userId": zod.coerce.number()
 })
@@ -179,13 +168,33 @@ export const SetUserRoleResponse = zod.object({
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
 
-/**
- * @summary Delete/ban a user (admin+ only)
- */
+export const KickUserParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const KickUserResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const MuteUserParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const MuteUserBody = zod.object({
+  "durationMinutes": zod.number().describe('0 = unmute, positive = mute for N minutes')
+})
+
+export const MuteUserResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
 export const BanUserParams = zod.object({
   "userId": zod.coerce.number()
 })
@@ -195,9 +204,6 @@ export const BanUserResponse = zod.object({
 })
 
 
-/**
- * @summary List DM conversations for the current user
- */
 export const ListConversationsResponseItem = zod.object({
   "id": zod.number(),
   "otherUser": zod.object({
@@ -206,6 +212,7 @@ export const ListConversationsResponseItem = zod.object({
   "username": zod.string().nullish(),
   "displayName": zod.string(),
   "role": zod.enum(['user', 'moderator', 'admin', 'owner']),
+  "mutedUntil": zod.string().nullish(),
   "createdAt": zod.string()
 }),
   "lastMessage": zod.string().nullable(),
@@ -215,17 +222,11 @@ export const ListConversationsResponseItem = zod.object({
 export const ListConversationsResponse = zod.array(ListConversationsResponseItem)
 
 
-/**
- * @summary Start a DM conversation with another user
- */
 export const CreateConversationBody = zod.object({
   "userId": zod.number()
 })
 
 
-/**
- * @summary Get messages in a DM conversation (most recent 50)
- */
 export const GetDirectMessagesParams = zod.object({
   "conversationId": zod.coerce.number()
 })
@@ -241,9 +242,6 @@ export const GetDirectMessagesResponseItem = zod.object({
 export const GetDirectMessagesResponse = zod.array(GetDirectMessagesResponseItem)
 
 
-/**
- * @summary Send a DM in a conversation
- */
 export const SendDirectMessageParams = zod.object({
   "conversationId": zod.coerce.number()
 })
@@ -257,9 +255,6 @@ export const SendDirectMessageBody = zod.object({
 })
 
 
-/**
- * @summary Get global chat stats (total messages, active users)
- */
 export const GetStatsResponse = zod.object({
   "totalMessages": zod.number(),
   "totalUsers": zod.number(),

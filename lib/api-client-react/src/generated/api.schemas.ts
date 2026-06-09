@@ -57,6 +57,8 @@ export interface User {
   username?: string | null;
   displayName: string;
   role: UserRole;
+  /** @nullable */
+  mutedUntil?: string | null;
   createdAt: string;
 }
 
@@ -81,6 +83,11 @@ export interface RoleInput {
   role: RoleInputRole;
 }
 
+export interface MuteInput {
+  /** 0 = unmute, positive = mute for N minutes */
+  durationMinutes: number;
+}
+
 export type MessageRole = typeof MessageRole[keyof typeof MessageRole];
 
 
@@ -94,6 +101,8 @@ export const MessageRole = {
 export interface Message {
   id: number;
   content: string;
+  /** @nullable */
+  imageUrl?: string | null;
   userId: number;
   displayName: string;
   role: MessageRole;
@@ -101,11 +110,21 @@ export interface Message {
 }
 
 export interface MessageInput {
-  /**
-     * @minLength 1
-     * @maxLength 2000
-     */
-  content: string;
+  /** @maxLength 2000 */
+  content?: string;
+  imageUrl?: string;
+}
+
+export interface ImageSearchResult {
+  title: string;
+  url: string;
+  thumbnailUrl: string;
+  width?: number;
+  height?: number;
+}
+
+export interface ImageSearchResults {
+  results: ImageSearchResult[];
 }
 
 export interface Conversation {
@@ -144,4 +163,8 @@ export interface ChatStats {
   totalUsers: number;
   onlineUsers: number;
 }
+
+export type SearchImagesParams = {
+q: string;
+};
 

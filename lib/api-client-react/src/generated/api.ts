@@ -27,11 +27,14 @@ import type {
   DirectMessageInput,
   ErrorResponse,
   HealthStatus,
+  ImageSearchResults,
   LoginInput,
   Message,
   MessageInput,
+  MuteInput,
   RegisterInput,
   RoleInput,
+  SearchImagesParams,
   SuccessResponse,
   User,
   UserUpdate
@@ -134,9 +137,6 @@ export const getRegisterUrl = () => {
   return `/api/auth/register`
 }
 
-/**
- * @summary Create a new account with username and password
- */
 export const register = async (registerInput: RegisterInput, options?: RequestInit): Promise<User> => {
 
   return customFetch<User>(getRegisterUrl(),
@@ -183,10 +183,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RegisterMutationBody = BodyType<RegisterInput>
     export type RegisterMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Create a new account with username and password
- */
-export const useRegister = <TError = ErrorType<ErrorResponse>,
+    export const useRegister = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,{data: BodyType<RegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof register>>,
@@ -205,9 +202,6 @@ export const getLoginUrl = () => {
   return `/api/auth/login`
 }
 
-/**
- * @summary Sign in with username and password
- */
 export const login = async (loginInput: LoginInput, options?: RequestInit): Promise<User> => {
 
   return customFetch<User>(getLoginUrl(),
@@ -254,10 +248,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginMutationBody = BodyType<LoginInput>
     export type LoginMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Sign in with username and password
- */
-export const useLogin = <TError = ErrorType<ErrorResponse>,
+    export const useLogin = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: BodyType<LoginInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof login>>,
@@ -276,9 +267,6 @@ export const getLogoutUrl = () => {
   return `/api/auth/logout`
 }
 
-/**
- * @summary Sign out (clears session cookie)
- */
 export const logout = async ( options?: RequestInit): Promise<SuccessResponse> => {
 
   return customFetch<SuccessResponse>(getLogoutUrl(),
@@ -324,10 +312,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type LogoutMutationError = ErrorType<unknown>
 
-    /**
- * @summary Sign out (clears session cookie)
- */
-export const useLogout = <TError = ErrorType<unknown>,
+    export const useLogout = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof logout>>,
@@ -346,9 +331,6 @@ export const getGetMeUrl = () => {
   return `/api/me`
 }
 
-/**
- * @summary Get current user (null if no session)
- */
 export const getMe = async ( options?: RequestInit): Promise<User> => {
 
   return customFetch<User>(getGetMeUrl(),
@@ -393,9 +375,6 @@ export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
 export type GetMeQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Get current user (null if no session)
- */
 
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -423,9 +402,6 @@ export const getUpdateMeUrl = () => {
   return `/api/me`
 }
 
-/**
- * @summary Update display name
- */
 export const updateMe = async (userUpdate: UserUpdate, options?: RequestInit): Promise<User> => {
 
   return customFetch<User>(getUpdateMeUrl(),
@@ -472,10 +448,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateMeMutationBody = BodyType<UserUpdate>
     export type UpdateMeMutationError = ErrorType<unknown>
 
-    /**
- * @summary Update display name
- */
-export const useUpdateMe = <TError = ErrorType<unknown>,
+    export const useUpdateMe = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMe>>, TError,{data: BodyType<UserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateMe>>,
@@ -494,9 +467,6 @@ export const getListUsersUrl = () => {
   return `/api/users`
 }
 
-/**
- * @summary List all users (for starting DMs)
- */
 export const listUsers = async ( options?: RequestInit): Promise<User[]> => {
 
   return customFetch<User[]>(getListUsersUrl(),
@@ -541,9 +511,6 @@ export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUse
 export type ListUsersQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List all users (for starting DMs)
- */
 
 export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -571,9 +538,6 @@ export const getListMessagesUrl = () => {
   return `/api/messages`
 }
 
-/**
- * @summary List global chat messages (most recent 50)
- */
 export const listMessages = async ( options?: RequestInit): Promise<Message[]> => {
 
   return customFetch<Message[]>(getListMessagesUrl(),
@@ -618,9 +582,6 @@ export type ListMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof list
 export type ListMessagesQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List global chat messages (most recent 50)
- */
 
 export function useListMessages<TData = Awaited<ReturnType<typeof listMessages>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -648,9 +609,6 @@ export const getCreateMessageUrl = () => {
   return `/api/messages`
 }
 
-/**
- * @summary Post a global message
- */
 export const createMessage = async (messageInput: MessageInput, options?: RequestInit): Promise<Message> => {
 
   return customFetch<Message>(getCreateMessageUrl(),
@@ -666,7 +624,7 @@ export const createMessage = async (messageInput: MessageInput, options?: Reques
 
 
 
-export const getCreateMessageMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateMessageMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMessage>>, TError,{data: BodyType<MessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createMessage>>, TError,{data: BodyType<MessageInput>}, TContext> => {
 
@@ -695,12 +653,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateMessageMutationResult = NonNullable<Awaited<ReturnType<typeof createMessage>>>
     export type CreateMessageMutationBody = BodyType<MessageInput>
-    export type CreateMessageMutationError = ErrorType<unknown>
+    export type CreateMessageMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Post a global message
- */
-export const useCreateMessage = <TError = ErrorType<unknown>,
+    export const useCreateMessage = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMessage>>, TError,{data: BodyType<MessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createMessage>>,
@@ -719,9 +674,6 @@ export const getDeleteMessageUrl = (messageId: number,) => {
   return `/api/messages/${messageId}`
 }
 
-/**
- * @summary Delete a message (moderator+ only)
- */
 export const deleteMessage = async (messageId: number, options?: RequestInit): Promise<SuccessResponse> => {
 
   return customFetch<SuccessResponse>(getDeleteMessageUrl(messageId),
@@ -767,10 +719,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteMessageMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Delete a message (moderator+ only)
- */
-export const useDeleteMessage = <TError = ErrorType<ErrorResponse>,
+    export const useDeleteMessage = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMessage>>, TError,{messageId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteMessage>>,
@@ -781,6 +730,84 @@ export const useDeleteMessage = <TError = ErrorType<ErrorResponse>,
       return useMutation(getDeleteMessageMutationOptions(options));
     }
 
+export const getSearchImagesUrl = (params: SearchImagesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/images/search?${stringifiedParams}` : `/api/images/search`
+}
+
+export const searchImages = async (params: SearchImagesParams, options?: RequestInit): Promise<ImageSearchResults> => {
+
+  return customFetch<ImageSearchResults>(getSearchImagesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchImagesQueryKey = (params?: SearchImagesParams,) => {
+    return [
+    `/api/images/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchImagesQueryOptions = <TData = Awaited<ReturnType<typeof searchImages>>, TError = ErrorType<ErrorResponse>>(params: SearchImagesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchImages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchImagesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchImages>>> = ({ signal }) => searchImages(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchImages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchImagesQueryResult = NonNullable<Awaited<ReturnType<typeof searchImages>>>
+export type SearchImagesQueryError = ErrorType<ErrorResponse>
+
+
+
+export function useSearchImages<TData = Awaited<ReturnType<typeof searchImages>>, TError = ErrorType<ErrorResponse>>(
+ params: SearchImagesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchImages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchImagesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getAdminListUsersUrl = () => {
 
 
@@ -789,9 +816,6 @@ export const getAdminListUsersUrl = () => {
   return `/api/admin/users`
 }
 
-/**
- * @summary List all users with roles (admin+ only)
- */
 export const adminListUsers = async ( options?: RequestInit): Promise<User[]> => {
 
   return customFetch<User[]>(getAdminListUsersUrl(),
@@ -836,9 +860,6 @@ export type AdminListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof ad
 export type AdminListUsersQueryError = ErrorType<ErrorResponse>
 
 
-/**
- * @summary List all users with roles (admin+ only)
- */
 
 export function useAdminListUsers<TData = Awaited<ReturnType<typeof adminListUsers>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -866,9 +887,6 @@ export const getSetUserRoleUrl = (userId: number,) => {
   return `/api/admin/users/${userId}/role`
 }
 
-/**
- * @summary Change a user's role (admin+ only)
- */
 export const setUserRole = async (userId: number,
     roleInput: RoleInput, options?: RequestInit): Promise<User> => {
 
@@ -916,10 +934,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetUserRoleMutationBody = BodyType<RoleInput>
     export type SetUserRoleMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Change a user's role (admin+ only)
- */
-export const useSetUserRole = <TError = ErrorType<ErrorResponse>,
+    export const useSetUserRole = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setUserRole>>, TError,{userId: number;data: BodyType<RoleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof setUserRole>>,
@@ -930,6 +945,136 @@ export const useSetUserRole = <TError = ErrorType<ErrorResponse>,
       return useMutation(getSetUserRoleMutationOptions(options));
     }
 
+export const getKickUserUrl = (userId: number,) => {
+
+
+
+
+  return `/api/admin/users/${userId}/kick`
+}
+
+export const kickUser = async (userId: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getKickUserUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getKickUserMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof kickUser>>, TError,{userId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof kickUser>>, TError,{userId: number}, TContext> => {
+
+const mutationKey = ['kickUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof kickUser>>, {userId: number}> = (props) => {
+          const {userId} = props ?? {};
+
+          return  kickUser(userId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type KickUserMutationResult = NonNullable<Awaited<ReturnType<typeof kickUser>>>
+
+    export type KickUserMutationError = ErrorType<ErrorResponse>
+
+    export const useKickUser = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof kickUser>>, TError,{userId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof kickUser>>,
+        TError,
+        {userId: number},
+        TContext
+      > => {
+      return useMutation(getKickUserMutationOptions(options));
+    }
+
+export const getMuteUserUrl = (userId: number,) => {
+
+
+
+
+  return `/api/admin/users/${userId}/mute`
+}
+
+export const muteUser = async (userId: number,
+    muteInput: MuteInput, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getMuteUserUrl(userId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      muteInput,)
+  }
+);}
+
+
+
+
+export const getMuteUserMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof muteUser>>, TError,{userId: number;data: BodyType<MuteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof muteUser>>, TError,{userId: number;data: BodyType<MuteInput>}, TContext> => {
+
+const mutationKey = ['muteUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof muteUser>>, {userId: number;data: BodyType<MuteInput>}> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  muteUser(userId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MuteUserMutationResult = NonNullable<Awaited<ReturnType<typeof muteUser>>>
+    export type MuteUserMutationBody = BodyType<MuteInput>
+    export type MuteUserMutationError = ErrorType<ErrorResponse>
+
+    export const useMuteUser = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof muteUser>>, TError,{userId: number;data: BodyType<MuteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof muteUser>>,
+        TError,
+        {userId: number;data: BodyType<MuteInput>},
+        TContext
+      > => {
+      return useMutation(getMuteUserMutationOptions(options));
+    }
+
 export const getBanUserUrl = (userId: number,) => {
 
 
@@ -938,9 +1083,6 @@ export const getBanUserUrl = (userId: number,) => {
   return `/api/admin/users/${userId}`
 }
 
-/**
- * @summary Delete/ban a user (admin+ only)
- */
 export const banUser = async (userId: number, options?: RequestInit): Promise<SuccessResponse> => {
 
   return customFetch<SuccessResponse>(getBanUserUrl(userId),
@@ -986,10 +1128,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type BanUserMutationError = ErrorType<ErrorResponse>
 
-    /**
- * @summary Delete/ban a user (admin+ only)
- */
-export const useBanUser = <TError = ErrorType<ErrorResponse>,
+    export const useBanUser = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof banUser>>, TError,{userId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof banUser>>,
@@ -1008,9 +1147,6 @@ export const getListConversationsUrl = () => {
   return `/api/conversations`
 }
 
-/**
- * @summary List DM conversations for the current user
- */
 export const listConversations = async ( options?: RequestInit): Promise<Conversation[]> => {
 
   return customFetch<Conversation[]>(getListConversationsUrl(),
@@ -1055,9 +1191,6 @@ export type ListConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type ListConversationsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary List DM conversations for the current user
- */
 
 export function useListConversations<TData = Awaited<ReturnType<typeof listConversations>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -1085,9 +1218,6 @@ export const getCreateConversationUrl = () => {
   return `/api/conversations`
 }
 
-/**
- * @summary Start a DM conversation with another user
- */
 export const createConversation = async (conversationInput: ConversationInput, options?: RequestInit): Promise<Conversation> => {
 
   return customFetch<Conversation>(getCreateConversationUrl(),
@@ -1134,10 +1264,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateConversationMutationBody = BodyType<ConversationInput>
     export type CreateConversationMutationError = ErrorType<unknown>
 
-    /**
- * @summary Start a DM conversation with another user
- */
-export const useCreateConversation = <TError = ErrorType<unknown>,
+    export const useCreateConversation = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createConversation>>, TError,{data: BodyType<ConversationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createConversation>>,
@@ -1156,9 +1283,6 @@ export const getGetDirectMessagesUrl = (conversationId: number,) => {
   return `/api/conversations/${conversationId}/messages`
 }
 
-/**
- * @summary Get messages in a DM conversation (most recent 50)
- */
 export const getDirectMessages = async (conversationId: number, options?: RequestInit): Promise<DirectMessage[]> => {
 
   return customFetch<DirectMessage[]>(getGetDirectMessagesUrl(conversationId),
@@ -1203,9 +1327,6 @@ export type GetDirectMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type GetDirectMessagesQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Get messages in a DM conversation (most recent 50)
- */
 
 export function useGetDirectMessages<TData = Awaited<ReturnType<typeof getDirectMessages>>, TError = ErrorType<unknown>>(
  conversationId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDirectMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
@@ -1233,9 +1354,6 @@ export const getSendDirectMessageUrl = (conversationId: number,) => {
   return `/api/conversations/${conversationId}/messages`
 }
 
-/**
- * @summary Send a DM in a conversation
- */
 export const sendDirectMessage = async (conversationId: number,
     directMessageInput: DirectMessageInput, options?: RequestInit): Promise<DirectMessage> => {
 
@@ -1283,10 +1401,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SendDirectMessageMutationBody = BodyType<DirectMessageInput>
     export type SendDirectMessageMutationError = ErrorType<unknown>
 
-    /**
- * @summary Send a DM in a conversation
- */
-export const useSendDirectMessage = <TError = ErrorType<unknown>,
+    export const useSendDirectMessage = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendDirectMessage>>, TError,{conversationId: number;data: BodyType<DirectMessageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof sendDirectMessage>>,
@@ -1305,9 +1420,6 @@ export const getGetStatsUrl = () => {
   return `/api/stats`
 }
 
-/**
- * @summary Get global chat stats (total messages, active users)
- */
 export const getStats = async ( options?: RequestInit): Promise<ChatStats> => {
 
   return customFetch<ChatStats>(getGetStatsUrl(),
@@ -1352,9 +1464,6 @@ export type GetStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getStats
 export type GetStatsQueryError = ErrorType<unknown>
 
 
-/**
- * @summary Get global chat stats (total messages, active users)
- */
 
 export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorType<unknown>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}

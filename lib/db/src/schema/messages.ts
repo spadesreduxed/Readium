@@ -5,7 +5,8 @@ import { usersTable } from "./users";
 
 export const messagesTable = pgTable("messages", {
   id: serial("id").primaryKey(),
-  content: text("content").notNull(),
+  content: text("content").notNull().default(""),
+  imageUrl: text("image_url"),
   userId: integer("user_id").notNull().references(() => usersTable.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

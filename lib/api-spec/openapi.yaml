@@ -9,17 +9,12 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Auth operations
   - name: messages
-    description: Global chat messages
   - name: conversations
-    description: Direct message conversations
   - name: users
-    description: User operations
   - name: admin
-    description: Admin & moderation operations
+  - name: images
 paths:
   /healthz:
     get:
@@ -38,7 +33,6 @@ paths:
     post:
       operationId: register
       tags: [auth]
-      summary: Create a new account with username and password
       requestBody:
         required: true
         content:
@@ -47,13 +41,13 @@ paths:
               $ref: "#/components/schemas/RegisterInput"
       responses:
         "201":
-          description: Registered user
+          description: Registered
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
         "409":
-          description: Username already taken
+          description: Conflict
           content:
             application/json:
               schema:
@@ -63,7 +57,6 @@ paths:
     post:
       operationId: login
       tags: [auth]
-      summary: Sign in with username and password
       requestBody:
         required: true
         content:
@@ -72,13 +65,13 @@ paths:
               $ref: "#/components/schemas/LoginInput"
       responses:
         "200":
-          description: Logged-in user
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
         "401":
-          description: Invalid credentials
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -88,10 +81,9 @@ paths:
     post:
       operationId: logout
       tags: [auth]
-      summary: Sign out (clears session cookie)
       responses:
         "200":
-          description: Logged out
+          description: OK
           content:
             application/json:
               schema:
@@ -101,10 +93,9 @@ paths:
     get:
       operationId: getMe
       tags: [auth]
-      summary: Get current user (null if no session)
       responses:
         "200":
-          description: Current user
+          description: OK
           content:
             application/json:
               schema:
@@ -112,7 +103,6 @@ paths:
     patch:
       operationId: updateMe
       tags: [auth]
-      summary: Update display name
       requestBody:
         required: true
         content:
@@ -121,7 +111,7 @@ paths:
               $ref: "#/components/schemas/UserUpdate"
       responses:
         "200":
-          description: Updated user
+          description: OK
           content:
             application/json:
               schema:
@@ -131,10 +121,9 @@ paths:
     get:
       operationId: listUsers
       tags: [users]
-      summary: List all users (for starting DMs)
       responses:
         "200":
-          description: List of users
+          description: OK
           content:
             application/json:
               schema:
@@ -146,10 +135,9 @@ paths:
     get:
       operationId: listMessages
       tags: [messages]
-      summary: List global chat messages (most recent 50)
       responses:
         "200":
-          description: List of global messages
+          description: OK
           content:
             application/json:
               schema:
@@ -159,7 +147,6 @@ paths:
     post:
       operationId: createMessage
       tags: [messages]
-      summary: Post a global message
       requestBody:
         required: true
         content:
@@ -168,17 +155,22 @@ paths:
               $ref: "#/components/schemas/MessageInput"
       responses:
         "201":
-          description: Created message
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Message"
+        "403":
+          description: Muted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /messages/{messageId}:
     delete:
       operationId: deleteMessage
       tags: [messages]
-      summary: Delete a message (moderator+ only)
       parameters:
         - name: messageId
           in: path
@@ -187,7 +179,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: Deleted
+          description: OK
           content:
             application/json:
               schema:
@@ -205,14 +197,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /images/search:
+    get:
+      operationId: searchImages
+      tags: [images]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageSearchResults"
+        "501":
+          description: Not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /admin/users:
     get:
       operationId: adminListUsers
       tags: [admin]
-      summary: List all users with roles (admin+ only)
       responses:
         "200":
-          description: List of users
+          description: OK
           content:
             application/json:
               schema:
@@ -230,7 +245,6 @@ paths:
     patch:
       operationId: setUserRole
       tags: [admin]
-      summary: Change a user's role (admin+ only)
       parameters:
         - name: userId
           in: path
@@ -245,7 +259,7 @@ paths:
               $ref: "#/components/schemas/RoleInput"
       responses:
         "200":
-          description: Updated user
+          description: OK
           content:
             application/json:
               schema:
@@ -257,11 +271,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
-  /admin/users/{userId}:
-    delete:
-      operationId: banUser
+  /admin/users/{userId}/kick:
+    post:
+      operationId: kickUser
       tags: [admin]
-      summary: Delete/ban a user (admin+ only)
       parameters:
         - name: userId
           in: path
@@ -270,7 +283,61 @@ paths:
             type: integer
       responses:
         "200":
-          description: Banned
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{userId}/mute:
+    post:
+      operationId: muteUser
+      tags: [admin]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MuteInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{userId}:
+    delete:
+      operationId: banUser
+      tags: [admin]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
           content:
             application/json:
               schema:
@@ -286,10 +353,9 @@ paths:
     get:
       operationId: listConversations
       tags: [conversations]
-      summary: List DM conversations for the current user
       responses:
         "200":
-          description: List of conversations
+          description: OK
           content:
             application/json:
               schema:
@@ -299,7 +365,6 @@ paths:
     post:
       operationId: createConversation
       tags: [conversations]
-      summary: Start a DM conversation with another user
       requestBody:
         required: true
         content:
@@ -308,7 +373,7 @@ paths:
               $ref: "#/components/schemas/ConversationInput"
       responses:
         "201":
-          description: Created or existing conversation
+          description: Created
           content:
             application/json:
               schema:
@@ -318,7 +383,6 @@ paths:
     get:
       operationId: getDirectMessages
       tags: [conversations]
-      summary: Get messages in a DM conversation (most recent 50)
       parameters:
         - name: conversationId
           in: path
@@ -327,7 +391,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: List of DMs
+          description: OK
           content:
             application/json:
               schema:
@@ -337,7 +401,6 @@ paths:
     post:
       operationId: sendDirectMessage
       tags: [conversations]
-      summary: Send a DM in a conversation
       parameters:
         - name: conversationId
           in: path
@@ -352,7 +415,7 @@ paths:
               $ref: "#/components/schemas/DirectMessageInput"
       responses:
         "201":
-          description: Sent DM
+          description: Created
           content:
             application/json:
               schema:
@@ -362,10 +425,9 @@ paths:
     get:
       operationId: getStats
       tags: [messages]
-      summary: Get global chat stats (total messages, active users)
       responses:
         "200":
-          description: Stats
+          description: OK
           content:
             application/json:
               schema:
@@ -375,11 +437,10 @@ components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
     ErrorResponse:
       type: object
@@ -436,6 +497,8 @@ components:
         role:
           type: string
           enum: [user, moderator, admin, owner]
+        mutedUntil:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -456,6 +519,14 @@ components:
           type: string
           enum: [user, moderator, admin]
 
+    MuteInput:
+      type: object
+      required: [durationMinutes]
+      properties:
+        durationMinutes:
+          type: integer
+          description: "0 = unmute, positive = mute for N minutes"
+
     Message:
       type: object
       required: [id, content, userId, displayName, role, createdAt]
@@ -464,6 +535,8 @@ components:
           type: integer
         content:
           type: string
+        imageUrl:
+          type: ["string", "null"]
         userId:
           type: integer
         displayName:
@@ -476,12 +549,36 @@ components:
 
     MessageInput:
       type: object
-      required: [content]
       properties:
         content:
           type: string
-          minLength: 1
           maxLength: 2000
+        imageUrl:
+          type: string
+
+    ImageSearchResult:
+      type: object
+      required: [title, url, thumbnailUrl]
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+
+    ImageSearchResults:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageSearchResult"
 
     Conversation:
       type: object

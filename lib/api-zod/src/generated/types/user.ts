@@ -14,5 +14,7 @@ export interface User {
   username?: string | null;
   displayName: string;
   role: UserRole;
+  /** @nullable */
+  mutedUntil?: string | null;
   createdAt: string;
 }

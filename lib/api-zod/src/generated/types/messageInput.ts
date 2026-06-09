@@ -7,9 +7,7 @@
  */
 
 export interface MessageInput {
-  /**
-     * @minLength 1
-     * @maxLength 2000
-     */
-  content: string;
+  /** @maxLength 2000 */
+  content?: string;
+  imageUrl?: string;
 }

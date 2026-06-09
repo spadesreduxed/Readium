@@ -10,6 +10,8 @@ import type { MessageRole } from './messageRole';
 export interface Message {
   id: number;
   content: string;
+  /** @nullable */
+  imageUrl?: string | null;
   userId: number;
   displayName: string;
   role: MessageRole;

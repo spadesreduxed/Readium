@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { eq, isNotNull } from "drizzle-orm";
+import { randomUUID } from "crypto";
 import { db, usersTable, messagesTable } from "@workspace/db";
 import { ROLE_RANK, type UserRole } from "@workspace/db";
 
@@ -16,6 +17,7 @@ function userResponse(u: typeof usersTable.$inferSelect) {
     username: u.username ?? null,
     displayName: u.displayName,
     role: u.role as UserRole,
+    mutedUntil: u.mutedUntil ? u.mutedUntil.toISOString() : null,
     createdAt: u.createdAt.toISOString(),
   };
 }
@@ -34,8 +36,7 @@ function requireRole(minRole: UserRole) {
       return;
     }
     const actorRank = ROLE_RANK[actor.role as UserRole] ?? 0;
-    const required = ROLE_RANK[minRole];
-    if (actorRank < required) {
+    if (actorRank < ROLE_RANK[minRole]) {
       res.status(403).json({ error: "Insufficient permissions." });
       return;
     }
@@ -96,7 +97,6 @@ router.patch("/admin/users/:userId/role", requireRole("admin"), async (req, res)
     res.status(404).json({ error: "User not found." });
     return;
   }
-
   if (target.role === "owner") {
     res.status(403).json({ error: "Cannot change the owner's role." });
     return;
@@ -120,6 +120,63 @@ router.patch("/admin/users/:userId/role", requireRole("admin"), async (req, res)
   res.json(userResponse(updated));
 });
 
+router.post("/admin/users/:userId/kick", requireRole("moderator"), async (req, res): Promise<void> => {
+  const actor = (req as Request & { actor: typeof usersTable.$inferSelect }).actor;
+  const targetId = parseInt(req.params.userId, 10);
+
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, targetId));
+  if (!target) {
+    res.status(404).json({ error: "User not found." });
+    return;
+  }
+  if (target.role === "owner") {
+    res.status(403).json({ error: "Cannot kick the owner." });
+    return;
+  }
+
+  const actorRank = ROLE_RANK[actor.role as UserRole] ?? 0;
+  const targetRank = ROLE_RANK[target.role as UserRole] ?? 0;
+  if (actor.role !== "owner" && targetRank >= actorRank) {
+    res.status(403).json({ error: "Cannot kick users at or above your rank." });
+    return;
+  }
+
+  await db.update(usersTable).set({ sessionId: randomUUID() }).where(eq(usersTable.id, targetId));
+  res.json({ ok: true });
+});
+
+router.post("/admin/users/:userId/mute", requireRole("moderator"), async (req, res): Promise<void> => {
+  const actor = (req as Request & { actor: typeof usersTable.$inferSelect }).actor;
+  const targetId = parseInt(req.params.userId, 10);
+  const { durationMinutes } = req.body as { durationMinutes: number };
+
+  if (typeof durationMinutes !== "number" || durationMinutes < 0) {
+    res.status(400).json({ error: "durationMinutes must be a non-negative number." });
+    return;
+  }
+
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, targetId));
+  if (!target) {
+    res.status(404).json({ error: "User not found." });
+    return;
+  }
+  if (target.role === "owner") {
+    res.status(403).json({ error: "Cannot mute the owner." });
+    return;
+  }
+
+  const actorRank = ROLE_RANK[actor.role as UserRole] ?? 0;
+  const targetRank = ROLE_RANK[target.role as UserRole] ?? 0;
+  if (actor.role !== "owner" && targetRank >= actorRank) {
+    res.status(403).json({ error: "Cannot mute users at or above your rank." });
+    return;
+  }
+
+  const mutedUntil = durationMinutes === 0 ? null : new Date(Date.now() + durationMinutes * 60 * 1000);
+  await db.update(usersTable).set({ mutedUntil }).where(eq(usersTable.id, targetId));
+  res.json({ ok: true });
+});
+
 router.delete("/admin/users/:userId", requireRole("admin"), async (req, res): Promise<void> => {
   const actor = (req as Request & { actor: typeof usersTable.$inferSelect }).actor;
   const targetId = parseInt(req.params.userId, 10);
@@ -129,7 +186,6 @@ router.delete("/admin/users/:userId", requireRole("admin"), async (req, res): Pr
     res.status(404).json({ error: "User not found." });
     return;
   }
-
   if (target.role === "owner") {
     res.status(403).json({ error: "Cannot ban the owner." });
     return;
