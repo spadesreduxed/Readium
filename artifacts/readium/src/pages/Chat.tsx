@@ -26,9 +26,7 @@ function ImagePickerModal({
     { query: { enabled: !!submitted } }
   );
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  useEffect(() => { inputRef.current?.focus(); }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +43,6 @@ function ImagePickerModal({
           <span className="font-bold uppercase tracking-wide">Image Search</span>
           <button onClick={onClose} className="font-bold text-xl leading-none hover:opacity-50">✕</button>
         </div>
-
         <form onSubmit={handleSearch} className="flex gap-2 p-3 border-b-2 border-black">
           <input
             ref={inputRef}
@@ -63,19 +60,10 @@ function ImagePickerModal({
             {isFetching ? "..." : "Search"}
           </button>
         </form>
-
         <div className="flex-1 overflow-y-auto p-3">
-          {!submitted && (
-            <p className="text-center py-8 opacity-50">Type a query and press Search</p>
-          )}
-          {isError && (
-            <p className="text-center py-8 font-bold">
-              Image search not available. Set BRAVE_API_KEY to enable it.
-            </p>
-          )}
-          {data?.results && data.results.length === 0 && (
-            <p className="text-center py-8 opacity-50">No results found.</p>
-          )}
+          {!submitted && <p className="text-center py-8 opacity-50">Type a query and press Search</p>}
+          {isError && <p className="text-center py-8 font-bold">Image search not available. Set BRAVE_API_KEY to enable.</p>}
+          {data?.results?.length === 0 && <p className="text-center py-8 opacity-50">No results found.</p>}
           {data?.results && data.results.length > 0 && (
             <div className="grid grid-cols-3 gap-2">
               {data.results.map((img, i) => (
@@ -85,21 +73,14 @@ function ImagePickerModal({
                   className="border-2 border-black hover:border-4 overflow-hidden aspect-square flex items-center justify-center bg-black"
                   title={img.title}
                 >
-                  <img
-                    src={img.thumbnailUrl || img.url}
-                    alt={img.title}
-                    className="w-full h-full object-cover"
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                  />
+                  <img src={img.thumbnailUrl || img.url} alt={img.title} className="w-full h-full object-cover"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
                 </button>
               ))}
             </div>
           )}
         </div>
-
-        <div className="px-4 py-2 border-t-2 border-black text-xs opacity-50">
-          Click an image to send it in chat
-        </div>
+        <div className="px-4 py-2 border-t-2 border-black text-xs opacity-50">Click an image to send it</div>
       </div>
     </div>
   );
@@ -158,9 +139,7 @@ export default function Chat() {
   const handleDelete = (messageId: number) => {
     deleteMessage.mutate(
       { messageId },
-      {
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() }),
-      }
+      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() }) }
     );
   };
 
@@ -173,96 +152,93 @@ export default function Chat() {
   return (
     <Layout>
       {showImagePicker && (
-        <ImagePickerModal
-          onSelect={handleSendImage}
-          onClose={() => setShowImagePicker(false)}
-        />
+        <ImagePickerModal onSelect={handleSendImage} onClose={() => setShowImagePicker(false)} />
       )}
 
       <div className="flex flex-col border-2 border-black" style={{ height: "calc(100vh - 140px)", minHeight: "400px" }}>
-        <div className="bg-black text-white p-3 font-bold uppercase tracking-wider text-center border-b-2 border-black">
+        <div className="bg-black text-white px-4 py-3 font-bold uppercase tracking-widest text-sm border-b-2 border-black">
           Global Chat
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
           {isLoading ? (
-            <p className="text-center">Loading...</p>
+            <p className="text-center opacity-50">Loading...</p>
           ) : !messages?.length ? (
-            <p className="text-center">No messages yet. Be the first.</p>
+            <p className="text-center opacity-50 mt-8">No messages yet. Say something.</p>
           ) : (
-            <div className="space-y-4">
+            <>
               {messages.map((msg) => {
                 const isOwn = msg.userId === user?.id;
                 const msgRole = msg.role as UserRole | undefined;
                 const badge = msgRole ? roleBadge(msgRole) : null;
 
                 return (
-                  <div
-                    key={msg.id}
-                    className={`border-b border-black pb-3 group ${isOwn ? "border-l-4 border-l-black pl-3" : ""}`}
-                  >
-                    <div className="flex justify-between items-baseline mb-1 gap-2">
-                      <div className="flex items-baseline gap-2 min-w-0">
-                        <span className="font-bold truncate">{isOwn ? "You" : msg.displayName}</span>
-                        {badge && (
-                          <span className="text-xs font-bold px-1 py-0.5 bg-black text-white shrink-0">
-                            {badge}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs opacity-50">
-                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  <div key={msg.id} className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
+                    <div className={`flex items-baseline gap-2 mb-1 ${isOwn ? "flex-row-reverse" : "flex-row"}`}>
+                      <span className="text-xs font-bold">
+                        {isOwn ? "You" : msg.displayName}
+                      </span>
+                      {badge && (
+                        <span className="text-xs font-bold px-1 py-0 bg-black text-white leading-tight">
+                          {badge}
                         </span>
-                        {canModerate && (
-                          <button
-                            onClick={() => handleDelete(msg.id)}
-                            disabled={deleteMessage.isPending}
-                            className="text-xs px-1.5 py-0.5 border border-black opacity-0 group-hover:opacity-100 hover:bg-black hover:text-white font-bold"
-                            title="Delete message"
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
+                      )}
+                      <span className="text-xs opacity-40">
+                        {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
                     </div>
 
-                    {msg.imageUrl ? (
-                      <div>
-                        {msg.content && (
-                          <p className="leading-relaxed whitespace-pre-wrap mb-2">{msg.content}</p>
-                        )}
-                        <img
-                          src={msg.imageUrl}
-                          alt="image"
-                          className="max-w-xs max-h-64 border-2 border-black object-contain bg-black"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).parentElement!.innerHTML =
-                              '<span class="text-xs opacity-50">[image failed to load]</span>';
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                    )}
+                    <div className={`group relative max-w-xs md:max-w-md lg:max-w-lg ${isOwn ? "bg-black text-white border-2 border-black" : "bg-white text-black border-2 border-black"} px-4 py-2`}>
+                      {msg.imageUrl ? (
+                        <div>
+                          {msg.content && (
+                            <p className="leading-relaxed whitespace-pre-wrap mb-2 text-sm">{msg.content}</p>
+                          )}
+                          <img
+                            src={msg.imageUrl}
+                            alt="image"
+                            className={`max-w-full max-h-56 object-contain ${isOwn ? "border border-white" : "border border-black"}`}
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).replaceWith(
+                                Object.assign(document.createElement("span"), {
+                                  className: "text-xs opacity-50",
+                                  textContent: "[image failed to load]",
+                                })
+                              );
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <p className="leading-relaxed whitespace-pre-wrap text-sm">{msg.content}</p>
+                      )}
+
+                      {canModerate && (
+                        <button
+                          onClick={() => handleDelete(msg.id)}
+                          disabled={deleteMessage.isPending}
+                          title="Delete"
+                          className={`absolute -top-2 ${isOwn ? "-left-6" : "-right-6"} opacity-0 group-hover:opacity-100 text-xs w-5 h-5 flex items-center justify-center border border-black font-bold bg-white text-black hover:bg-black hover:text-white`}
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
               <div ref={bottomRef} />
-            </div>
+            </>
           )}
         </div>
 
         <div className="p-3 border-t-2 border-black space-y-2">
-          {muteError && (
-            <p className="text-sm font-bold">{muteError}</p>
-          )}
+          {muteError && <p className="text-sm font-bold">{muteError}</p>}
           <form onSubmit={handleSubmit} className="flex gap-2">
             <button
               type="button"
               onClick={() => setShowImagePicker(true)}
               title="Send an image"
-              className="px-3 py-2 border-2 border-black font-bold hover:bg-black hover:text-white rounded-none shrink-0"
+              className="px-3 py-2 border-2 border-black font-bold text-sm hover:bg-black hover:text-white rounded-none shrink-0"
             >
               IMG
             </button>
@@ -271,13 +247,13 @@ export default function Chat() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write a message..."
-              className="flex-1 border-2 border-black p-2 outline-none rounded-none bg-white text-black"
+              className="flex-1 border-2 border-black p-2 outline-none rounded-none bg-white text-black text-sm"
               disabled={createMessage.isPending}
             />
             <button
               type="submit"
               disabled={createMessage.isPending || !content.trim()}
-              className="px-5 py-2 bg-black text-white font-bold uppercase border-2 border-black hover:bg-white hover:text-black disabled:opacity-40 rounded-none"
+              className="px-5 py-2 bg-black text-white font-bold uppercase text-sm border-2 border-black hover:bg-white hover:text-black disabled:opacity-40 rounded-none"
             >
               {createMessage.isPending ? "..." : "Send"}
             </button>
